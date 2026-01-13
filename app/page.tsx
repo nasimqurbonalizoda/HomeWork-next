@@ -1,65 +1,96 @@
-import Image from "next/image";
+import {
+  getTodos,
+  addTodo,
+  deleteTodo,
+  toggleTodo,
+  editTodo,
+} from "./actions/todo";
+import { Trash2, CheckCircle, Circle, Save, Plus } from "lucide-react";
 
-export default function Home() {
+export default async function Todo() {
+  const todos = await getTodos();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-[#f8fafc] py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        
+        <div className="mb-10 text-center">
+          <h1 className="text-4xl font-black text-slate-800 mb-2">My Tasks</h1>
+          <p className="text-slate-500">Идоракунии корҳои рӯзонаи Mo </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <div className="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 mb-8">
+          <form action={addTodo} className="flex gap-2">
+            <input 
+              name="title" 
+              placeholder="Чиро иҷро кардан лозим?..." 
+              className="flex-1 bg-transparent px-4 py-3 outline-none text-slate-700 placeholder:text-slate-400"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button className="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl transition-all flex items-center gap-2 font-bold shadow-md shadow-indigo-100">
+              <Plus size={20} />
+              <span className="hidden sm:inline">Add Task</span>
+            </button>
+          </form>
         </div>
-      </main>
+
+        <div className="space-y-4">
+          {todos.length > 0 ? (
+            todos.map((todo: any) => (
+              <div 
+                key={todo.id} 
+                className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group flex flex-col gap-4"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 flex-1">
+                    <form action={toggleTodo}>
+                      <input type="hidden" name="id" value={todo.id} />
+                      <input type="hidden" name="name" value={String(todo.completed)} />
+                      <button className={`transition-colors ${todo.completed ? 'text-green-500' : 'text-slate-300 hover:text-indigo-400'}`}>
+                        {todo.completed ? <CheckCircle size={28} fill="currentColor" className="text-white bg-green-500 rounded-full" /> : <Circle size={28} />}
+                      </button>
+                    </form>
+
+                    <span className={`text-lg font-semibold transition-all ${todo.completed ? 'line-through text-slate-400' : 'text-slate-700'}`}>
+                      {todo.title}
+                    </span>
+                  </div>
+
+                  <form action={deleteTodo}>
+                    <input type="hidden" name="id" value={todo.id} />
+                    <button className="text-slate-300 hover:text-red-500 p-2 transition-colors">
+                      <Trash2 size={20} />
+                    </button>
+                  </form>
+                </div>
+
+                <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl">
+                  <form action={editTodo} className="flex-1 flex gap-2">
+                    <input type="hidden" name="id" value={todo.id} />
+                    <input 
+                      name="title" 
+                      defaultValue={todo.title} 
+                      className="flex-1 bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-sm outline-none focus:ring-2 ring-indigo-100 transition-all"
+                    />
+                    <button className="bg-slate-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-black transition-all flex items-center gap-1">
+                      <Save size={14} /> Save
+                    </button>
+                  </form>
+                </div>
+                
+                {todo.image && (
+                  <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-100">
+                     <img src={todo.image} alt="Task" className="object-cover w-full h-full" />
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+              <p className="text-slate-400 font-medium">Рӯйхат холӣ аст. Корҳои навро илова кунед!</p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
